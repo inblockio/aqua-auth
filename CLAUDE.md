@@ -231,16 +231,15 @@ Challenge and session stores must test: creation, validation, TTL expiration, an
       migration, an async credential-store trait, and an account-linking API.
       Spec written, NOT executed:
       `docs/superpowers/specs/2026-08-30-siwx-oidc-ceremony-consolidation.md`
-- [ ] Revisit the `webauthn-rs = "=0.6.1-dev"` exact prerelease pin before
-      publishing. The pin is deliberate: the serialized `Passkey` blob
-      (feature `danger-allow-state-serialisation`) must stay byte-compatible
-      across aqua-node, aquafier and this crate, so do not relax it casually.
-      It does not *block* publication (0.6.1-dev is published on crates.io and
-      is not yanked, verified 2026-08-30), but an `=` requirement on a
-      published library is a hard graph-wide lock: any downstream crate that
-      needs a different `webauthn-rs` gets an unresolvable graph, and the
-      pinned version carries no upstream stability promise. Publishing the
-      `ceremony` feature means exporting that lock to every user.
+- [ ] Revisit the exact `webauthn-rs = "=0.6.2"` pin before publishing.
+      Moved from the prerelease `=0.6.1-dev` to the stable 0.6.2 for 0.10.0;
+      `tests/passkey_blob_compat.rs` proves a blob stored under 0.6.1-dev
+      still loads, round-trips and signs in. The pin is deliberate: the
+      serialized `Passkey` blob (feature `danger-allow-state-serialisation`)
+      must stay byte-compatible across aqua-node, aquafier and this crate, so
+      keep that test green on every move. An `=` requirement on a published
+      library is still a hard graph-wide lock for every downstream user of
+      the `ceremony` feature.
 - [ ] aqua-timestamps: orphaned consumer, `path = "../aqua-auth"` with no pin
       and a statically broken `client::authenticate` call. Needs a decision,
       see `CONSUMERS.md`.

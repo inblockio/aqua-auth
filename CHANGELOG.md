@@ -49,6 +49,20 @@ Consumers, when they adopt that release:
 
 Per-repository map: https://github.com/inblockio/aqua-auth/issues/8
 
+**k256 0.14.** aqua-auth moves from k256 0.13 to 0.14, the line aqua-rs-sdk is
+on, so a consumer that uses both resolves one k256 (aqua-node issue 385).
+`address_from_verifying_key` now takes a k256 0.14 `VerifyingKey`; a caller
+that passes its own 0.13 key must move too. The testkit's `Eip155Local` builds
+its key from 32 random bytes, since k256 0.14 wants a rand_core 0.10 RNG.
+
+**`webauthn-rs` `=0.6.1-dev` → `=0.6.2` (feature `ceremony`).** 0.6.2 is the
+first stable release of the 0.6 line. The pin stays exact, and every consumer
+that enables `ceremony` (aqua-node, aquafier) moves with it. A passkey stored
+under 0.6.1-dev still loads, serializes back to the same JSON, and signs in:
+`tests/passkey_blob_compat.rs` checks a blob written by 0.6.1-dev
+(`tests/vectors/passkey-blob-webauthn-rs-0.6.1-dev.json`). 0.6.2 brings the
+newer RustCrypto stack (aes-gcm 0.11, aead 0.6).
+
 ### Added
 
 Forward port of the hotfix on 0.9.0 (branch `hotfix/related-origins`, no

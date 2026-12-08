@@ -93,7 +93,7 @@ sfv = { version = "0.15", optional = true }
 # Behind `ceremony` feature. Pinned to the EXACT version aqua-node/aquafier use
 # so the serialized `Passkey` blob (feature `danger-allow-state-serialisation`)
 # stays byte-compatible with the credentials those consumers already store.
-webauthn-rs = { version = "=0.6.1-dev", features = ["danger-allow-state-serialisation"], optional = true }
+webauthn-rs = { version = "=0.6.2", features = ["danger-allow-state-serialisation"], optional = true }
 uuid = { version = "1", features = ["v4"], optional = true }
 
 # Behind `client` feature
@@ -121,6 +121,10 @@ required-features = ["webauthn-testkit"]
 [[test]]
 name = "webauthn_related_origins"
 required-features = ["webauthn-testkit"]
+
+[[test]]
+name = "passkey_blob_compat"
+required-features = ["ceremony", "webauthn-testkit"]
 
 # The root package stays in place and remains the default cargo target here, so
 # a bare `cargo test` at the root still means "test aqua-auth". The directory
