@@ -77,7 +77,7 @@ So:
 | aqua-state-viewer | `tag = "v0.7.0"` | `https://` | `client` | Verified at `8af1e29`. |
 | siwx-oidc (root) | `tag = "v0.7.0"` | `https://` | `webauthn`, `ceremony`, `redis` | Verified at `85df10c3e4`; pinned since 2026-09-11 (`5762aa0`). CI builds with `-Dwarnings`. |
 | siwx-oidc-auth | `tag = "v0.7.0"` | `https://` | (default) | Same workspace as above, so it also sees the union. |
-| aqua-suite | **not yet a consumer** (none at `e274a8b35a`) | `https://` (to be) | `webauthn` only | Joins with 0.9.0 for store-free passkey login. Keeps its own `webauthn-rs` 0.5; must not enable `ceremony` (pins `webauthn-rs =0.6.1-dev`). |
+| aqua-suite | **not yet a consumer** (none at `e274a8b35a`) | `https://` (to be) | `webauthn` only | Joins with 0.9.0 for store-free passkey login. Keeps its own `webauthn-rs` 0.5; must not enable `ceremony` (pins `webauthn-rs =0.6.2`). |
 | aqua-agents | **transitive only**, via `siwx-oidc-auth` | `https://` (inherited) | (default; no `client`) | Not a direct consumer, but this crate is in its lock graph and it wants `client`. See below. |
 | aqua-timestamps | `path = "../aqua-auth"` | n/a | `http`, `client` | **Orphaned.** See below. |
 
@@ -140,7 +140,7 @@ onto `aqua-auth`'s is **not** a refactor, and was deliberately not attempted:
   rewrites every live credential, and passkeys are hardware-bound: a botched
   migration is permanent lockout with no password fallback.
 - **The `webauthn-rs` versions do not co-resolve.** siwx-oidc requires
-  `^0.6.0-dev`; aqua-auth's `ceremony` feature requires `=0.6.1-dev`. Enabling
+  `^0.6.0-dev`; aqua-auth's `ceremony` feature requires `=0.6.2` (was `=0.6.1-dev`). Enabling
   `ceremony` on siwx-oidc fails at dependency resolution. Since
   `webauthn_rs::prelude::Passkey` differs between the two, every aqua-auth
   helper whose signature mentions `Passkey` is unusable there until the
