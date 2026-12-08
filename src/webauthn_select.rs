@@ -448,8 +448,9 @@ mod tests {
 
     #[test]
     fn did_hint_from_spki_der() {
+        use k256::pkcs8::EncodePublicKey as _;
         use p256::pkcs8::EncodePublicKey;
-        use rand::{rngs::StdRng, SeedableRng};
+        use rand::{rngs::StdRng, RngCore, SeedableRng};
 
         let sk = key(33);
         let spki = sk.verifying_key().to_public_key_der().unwrap();
@@ -460,7 +461,10 @@ mod tests {
         assert_eq!(hint.as_str(), did_of(&sk));
         assert!(hint.as_str().starts_with("did:key:zDn"));
 
-        let secp256k1 = k256::ecdsa::SigningKey::random(&mut StdRng::seed_from_u64(1))
+        let mut seed = [0u8; 32];
+        StdRng::seed_from_u64(1).fill_bytes(&mut seed);
+        let secp256k1 = k256::ecdsa::SigningKey::from_slice(&seed)
+            .unwrap()
             .verifying_key()
             .to_public_key_der()
             .unwrap()

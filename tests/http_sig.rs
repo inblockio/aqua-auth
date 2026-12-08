@@ -111,7 +111,8 @@ struct Eip155Local {
 
 impl Eip155Local {
     fn generate() -> Self {
-        let key = k256::ecdsa::SigningKey::from(&k256::SecretKey::random(&mut OsRng));
+        let key = k256::ecdsa::SigningKey::from_slice(&rand::random::<[u8; 32]>())
+            .expect("a random scalar is a valid key");
         let address = aqua_auth::address_from_verifying_key(key.verifying_key());
         let did = format!("did:pkh:eip155:1:0x{}", aqua_auth::eip55_checksum(&address));
         Self { key, did }
@@ -132,10 +133,7 @@ impl Signer for Eip155Local {
             hasher.update(message.as_bytes());
             hasher.finalize().into()
         };
-        let (sig, rec_id) = self
-            .key
-            .sign_prehash_recoverable(&prehash)
-            .map_err(|e| SignError(e.to_string()))?;
+        let (sig, rec_id) = self.key.sign_prehash_recoverable(&prehash);
         let mut out = Vec::with_capacity(65);
         out.extend_from_slice(&sig.to_bytes());
         out.push(u8::from(rec_id) + 27);

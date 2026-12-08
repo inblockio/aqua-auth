@@ -79,7 +79,6 @@ mod tests {
     use super::*;
     use crate::did::eip55_checksum;
     use k256::ecdsa::SigningKey;
-    use rand::rngs::OsRng;
     use sha3::Keccak256;
 
     fn eth_sign(key: &SigningKey, msg: &str) -> Vec<u8> {
@@ -90,7 +89,7 @@ mod tests {
             h.update(msg.as_bytes());
             h.finalize().into()
         };
-        let (sig, rec_id) = key.sign_prehash_recoverable(&prehash).unwrap();
+        let (sig, rec_id) = key.sign_prehash_recoverable(&prehash);
         let mut bytes = [0u8; 65];
         bytes[..64].copy_from_slice(&sig.to_bytes());
         bytes[64] = u8::from(rec_id) + 27;
@@ -98,8 +97,8 @@ mod tests {
     }
 
     fn make_keypair() -> (SigningKey, String) {
-        let secret = k256::SecretKey::random(&mut OsRng);
-        let signing_key = SigningKey::from(&secret);
+        let signing_key = k256::ecdsa::SigningKey::from_slice(&rand::random::<[u8; 32]>())
+            .expect("a random scalar is a valid key");
         let addr = address_from_verifying_key(signing_key.verifying_key());
         let did = format!("did:pkh:eip155:1:0x{}", eip55_checksum(&addr));
         (signing_key, did)

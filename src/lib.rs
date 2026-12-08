@@ -250,12 +250,10 @@ mod tests {
 
     #[test]
     fn dispatch_eip155() {
-        use k256::ecdsa::SigningKey;
-        use rand::rngs::OsRng;
         use sha3::{Digest, Keccak256};
 
-        let secret = k256::SecretKey::random(&mut OsRng);
-        let signing_key = SigningKey::from(&secret);
+        let signing_key = k256::ecdsa::SigningKey::from_slice(&rand::random::<[u8; 32]>())
+            .expect("a random scalar is a valid key");
         let addr = address_from_verifying_key(signing_key.verifying_key());
         let did_str = format!("did:pkh:eip155:1:0x{}", eip55_checksum(&addr));
 
@@ -267,7 +265,7 @@ mod tests {
             h.update(msg.as_bytes());
             h.finalize().into()
         };
-        let (sig, rec_id) = signing_key.sign_prehash_recoverable(&prehash).unwrap();
+        let (sig, rec_id) = signing_key.sign_prehash_recoverable(&prehash);
         let mut sig_bytes = [0u8; 65];
         sig_bytes[..64].copy_from_slice(&sig.to_bytes());
         sig_bytes[64] = u8::from(rec_id) + 27;

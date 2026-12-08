@@ -46,7 +46,7 @@ ceremony = ["webauthn", "dep:webauthn-rs", "dep:uuid"]
 [dependencies]
 # Always (crypto layer)
 async-trait = "0.1"
-k256 = { version = "0.13", features = ["ecdsa"] }
+k256 = { version = "0.14", features = ["ecdsa"] }
 ed25519-dalek = { version = "2", features = ["rand_core"] }
 # Point checks for strict Ed25519 public keys. Pinned exactly to the version
 # ed25519-dalek already resolves to, so no second copy enters the build.
