@@ -616,4 +616,74 @@ mod tests {
             assert_eq!(done.credential_id.0, pk.credential_id);
         }
     }
+
+    /// aqua-node issue 385: a passkey stored by `webauthn-rs` 0.6.1-dev (the
+    /// pin before 0.6.2) still loads, binds the same did:key and logs in. The
+    /// vector is the stored blob of `SoftPasskey::new_seeded(7, RP)`,
+    /// registered through `register_finish` under 0.6.1-dev. A registration
+    /// today stores the same bytes, so old and new blobs are one format.
+    #[cfg(feature = "ceremony")]
+    #[test]
+    fn passkey_blob_stored_by_webauthn_rs_0_6_1_dev_still_logs_in() {
+        use crate::webauthn_ceremony::{
+            build_webauthn, login_finish, login_start, p256_compressed_from_passkey_blob,
+            passkey_from_blob, register_finish, register_start, RegisterMode, WebauthnAssertion,
+            WebauthnAttestation, WebauthnConfig,
+        };
+        const OLD_BLOB: &[u8] =
+            include_bytes!("../tests/vectors/passkey-blob-webauthn-rs-0.6.1-dev-seed7.json");
+
+        struct Rp(Vec<String>);
+        impl WebauthnConfig for Rp {
+            fn rp_id(&self) -> &str {
+                RP
+            }
+            fn rp_name(&self) -> &str {
+                RP
+            }
+            fn allowed_origins(&self) -> &[String] {
+                &self.0
+            }
+        }
+        let webauthn = build_webauthn(&Rp(vec![ORIGIN.to_owned()])).unwrap();
+        let challenge_of = |options: Value| {
+            unb64(
+                options
+                    .pointer("/publicKey/challenge")
+                    .and_then(Value::as_str)
+                    .expect("publicKey.challenge"),
+            )
+        };
+        let pk = SoftPasskey::new_seeded(7, RP);
+
+        let key = p256_compressed_from_passkey_blob(OLD_BLOB).unwrap();
+        assert_eq!(
+            crate::webauthn_ceremony::did_key_from_p256_compressed(&key),
+            pk.did()
+        );
+        let passkey = passkey_from_blob(OLD_BLOB).expect("old blob loads");
+        for high_s in [false, true] {
+            let (options, state) = login_start(&webauthn, std::slice::from_ref(&passkey)).unwrap();
+            let challenge = challenge_of(serde_json::to_value(&options).unwrap());
+            let a = pk.assert(&AssertOpts {
+                high_s,
+                ..AssertOpts::new(&challenge, ORIGIN)
+            });
+            let a: WebauthnAssertion =
+                serde_json::from_value(serde_json::to_value(&a).unwrap()).unwrap();
+            let done = login_finish(&webauthn, &a, &state)
+                .unwrap_or_else(|e| panic!("high_s={high_s}: {e}"));
+            assert_eq!(done.credential_id.0, pk.credential_id);
+        }
+
+        let started = register_start(&webauthn, &RegisterMode::Anonymous).unwrap();
+        let challenge = challenge_of(serde_json::to_value(&started.options).unwrap());
+        let att: WebauthnAttestation =
+            serde_json::from_value(pk.attestation_none(&challenge, ORIGIN)).unwrap();
+        let reg = register_finish(&webauthn, &att, &started.state, None, None, None).unwrap();
+        assert_eq!(
+            reg.credential.public_key, OLD_BLOB,
+            "stored blob format changed"
+        );
+    }
 }

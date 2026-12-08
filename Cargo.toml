@@ -96,7 +96,9 @@ sfv = { version = "0.15", optional = true }
 # Behind `ceremony` feature. Pinned to the EXACT version aqua-node/aquafier use
 # so the serialized `Passkey` blob (feature `danger-allow-state-serialisation`)
 # stays byte-compatible with the credentials those consumers already store.
-webauthn-rs = { version = "=0.6.1-dev", features = ["danger-allow-state-serialisation"], optional = true }
+# 0.6.2 reads and writes the same blob as the 0.6.1-dev pin before it (test
+# `passkey_blob_stored_by_webauthn_rs_0_6_1_dev_still_logs_in`).
+webauthn-rs = { version = "=0.6.2", features = ["danger-allow-state-serialisation"], optional = true }
 uuid = { version = "1", features = ["v4"], optional = true }
 
 # Behind `client` feature

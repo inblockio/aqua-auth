@@ -91,10 +91,19 @@ and the verify path is untouched.
   `did:key` is byte-identical. Consumer-visible: `address_from_verifying_key`
   takes a `k256` 0.14 `VerifyingKey` and `SoftPasskey::key` is a `p256` 0.14
   `SigningKey`. `ecdsa` 0.17 has no `verifying` feature, so the optional
-  `ecdsa` dependency now enables none. `crypto-bigint` 0.5.5 stays in the
-  lockfile through `webauthn-rs` `=0.6.1-dev` (feature `ceremony` only): that
-  pin is shared with aqua-node and aquafier, and webauthn-rs 0.6.2 is the
-  first release on the 0.14 stack. Every other feature set is free of it.
+  `ecdsa` dependency now enables none.
+- `webauthn-rs` moves from the prerelease `=0.6.1-dev` to the release
+  `=0.6.2` (feature `ceremony`), the first on the 0.14 stack. That drops
+  `crypto-bigint` 0.5.5 and the whole `elliptic-curve` 0.13 line from the
+  lockfile, which clears RUSTSEC-2026-0387 for every feature set (`cargo
+  audit` before and after differs only by that ID). A passkey stored under
+  0.6.1-dev still loads, binds the same `did:key` and logs in, and a
+  registration today stores byte-identical JSON: test
+  `passkey_blob_stored_by_webauthn_rs_0_6_1_dev_still_logs_in`, vector
+  `tests/vectors/passkey-blob-webauthn-rs-0.6.1-dev-seed7.json` (written by
+  `register_finish` under 0.6.1-dev). Consumers that pin `webauthn-rs`
+  themselves (aqua-node, aquafier-rs) move to `=0.6.2` in the same re-pin, or
+  the graph resolves two copies (aqua-node issue 385).
 
 ## [0.9.0] - 2026-10-10
 
